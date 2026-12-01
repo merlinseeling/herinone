@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <title>HERinONE – Hochschulportal HfG Schwäbisch Gmünd (Prototyp)</title>
 <!--
-  HERinONE: Prototyp einer HISinOne-Oberfläche für die HfG Schwäbisch Gmünd.
-  Struktur: HTML-Export einer HISinOne-Startseite (andere Hochschule), umgebaut auf HfG-Inhalte.
+  HERinONE: Prototyp einer HERinONE-Oberfläche für die HfG Schwäbisch Gmünd.
+  Struktur: HTML-Export einer HERinONE-Startseite (andere Hochschule), umgebaut auf HfG-Inhalte.
   Styling: nach Screenshots des HfG-Portals rekonstruiert, nicht aus dem Original-CSS.
   Absichtlich mit den Eigenheiten des Originals (bündige Header, winziges Logo, krumme Abstände).
   Mit "ECHT:" markierte Kommentare im CSS sind Eigenheiten, die nicht "aufgeräumt" werden sollen.
@@ -163,6 +163,7 @@ dl.kv dt{font-weight:600}dl.kv dd{margin:0}
 .alert{display:flex;align-items:center;gap:12px;margin:8px 4px 6px 0;padding:9px 12px;border:1px solid #c9533f;background:#fdf0ec;color:#5a1d12}
 .alert svg{width:20px;height:20px;color:#c0392b;flex:none}
 .alert strong{font-weight:700}
+.alert .alert-hint{display:block;margin-top:2px;font-size:13px;color:#7a3a2c}
 
 /* ===== Startseite eingeloggt: Reiter-Inhalte ===== */
 .acc{margin:0 0 6px 10px;max-width:880px}
@@ -210,7 +211,11 @@ dl.kv dt{font-weight:600}dl.kv dd{margin:0}
 .consents li{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;align-items:start;padding:9px 8px;border-bottom:1px solid #d6dde3}
 .consents li:first-child{border-top:1px solid #d6dde3}
 .consents input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--c-blue-deep)}
-.consents label{font-weight:600;color:#000;cursor:pointer}
+.consents .clabel{font-weight:600;color:#000}
+.consents label.clabel{cursor:pointer}
+.consents li{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.consents li.locked{cursor:not-allowed}
+.consents li.locked input{pointer-events:none}
 .consents .cdesc{grid-column:2;font-size:13px;color:#33414e}
 .consents .cwhen{grid-column:3;grid-row:1;font-size:12px;color:#4c5660;white-space:nowrap}
 
@@ -358,12 +363,12 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
   <section class="view" data-view="start">
     <div class="alert" id="loginErr" role="alert" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.500v.5"/></svg>
-      <strong>Login fehlgeschlagen</strong>
+      <div><strong>Login fehlgeschlagen</strong><span class="alert-hint">Tipp: Beim zweiten Versuch klappt es oft auch ohne Eingabe.</span></div>
     </div>
     <h1>Mein persönliches Hochschulportal</h1>
     <div class="cols">
       <div class="box">
-        <h2>Herzlich Willkommen auf dem Online-Portal »HISinOne« der HfG Schwäbisch Gmünd!</h2>
+        <h2>Herzlich Willkommen auf dem Online-Portal »HERinONE« der HfG Schwäbisch Gmünd!</h2>
         <p>Mit diesem Portal stehen dir verschiedene Funktionen zur Verfügung, die dir den Studienalltag erleichtern sollen.</p>
         <p>Als Student*in oder Lehrperson logge dich unter »Login Studierende/Lehrende« ein.</p>
         <p>Als Bewerber*in für einen Studienplatz musst du dich unter »Bewerbung starten« zuerst (initial) registrieren.<br>Nach der Registrierung kannst du dich in deinem Portal unter »Login für Hochschulangehörige« einloggen.</p>
@@ -557,7 +562,7 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
     'Zeitüberschreitung bei der Anfrage (Fehler 504).',
     'Wartungsarbeiten: Diese Seite steht vorübergehend nicht zur Verfügung.',
     'Ihre Sitzung konnte nicht fortgesetzt werden. Bitte versuchen Sie es erneut.',
-    'Es ist ein unerwarteter Fehler aufgetreten (Code HIS-4711).',
+    'Es ist ein unerwarteter Fehler aufgetreten (Code HER-4711).',
     'Für diese Aktion fehlt aktuell die Berechtigung.'
   ],lastFail=-1;
   function fail(){var i;do{i=Math.floor(Math.random()*FAILS.length)}while(i===lastFail&&FAILS.length>1);lastFail=i;say(FAILS[i])}
@@ -606,11 +611,18 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
   window.addEventListener('hashchange',route);
 
   /* ===== Anmeldung =====
-     Ohne Benutzername: "Login fehlgeschlagen". Mit Benutzername geht es weiter, das Passwort ist egal und wird verworfen. */
+     Mit Benutzername geht es weiter, das Passwort ist egal und wird verworfen.
+     Leer: erst "Login fehlgeschlagen" samt Tipp, beim zweiten leeren Versuch in Folge kommt man als "Gast" trotzdem rein. */
+  var emptyTries=0;
   function doLogin(form){
     var ins=$$('input',form),name=(ins[0].value||'').trim().slice(0,40);
     ins.forEach(function(i){i.value=''});
-    if(!name){errFlag=true;go('start');return}
+    if(!name){
+      emptyTries++;
+      if(emptyTries<2){errFlag=true;go('start');return}
+      name='Gast';
+    }
+    emptyTries=0;
     user=name;store(KEY_USER,name);go('home');
   }
   ['hdrLogin','boxLogin'].forEach(function(id){$('#'+id).addEventListener('submit',function(e){e.preventDefault();doLogin(e.target)})});
@@ -750,17 +762,24 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
   function renderConsents(){
     var st=loadConsents(),ul=$('#consentList');
     ul.innerHTML=CONSENTS.map(function(c){
-      var on=consentOn(st,c);
-      return '<li><input type="checkbox" id="c_'+esc(c.id)+'" data-consent="'+esc(c.id)+'"'+(on?' checked':'')+'>'
-        +'<label for="c_'+esc(c.id)+'">'+esc(c.title)+'</label>'
+      var on=consentOn(st,c),lock=!!c.fixed;
+      /* Feste Zeilen: Haken ohne Zeigerereignisse, Label ohne for, damit auch Touch-Geräte (iOS) nichts umschalten können. */
+      return '<li'+(lock?' class="locked" data-locked="1"':'')+'><input type="checkbox" id="c_'+esc(c.id)+'" data-consent="'+esc(c.id)+'"'+(on?' checked':'')+(lock?' tabindex="-1" aria-disabled="true"':'')+'>'
+        +(lock?'<span class="clabel">':'<label class="clabel" for="c_'+esc(c.id)+'">')+esc(c.title)+(lock?'</span>':'</label>')
         +'<span class="cwhen">'+(on?'eingewilligt am '+esc(fmtDate(on)):'nicht eingewilligt')+'</span>'
         +'<span class="cdesc">'+esc(descOf(c))+'</span></li>';
     }).join('');
   }
+  /* Feste Zeilen: jede Berührung der Zeile ergibt nur eine Fehlermeldung. Capture-Phase und preventDefault, damit nichts umspringt. */
+  $('#consentList').addEventListener('click',function(e){
+    var li=e.target.closest?e.target.closest('li[data-locked]'):null;
+    if(!li)return;
+    e.preventDefault();e.stopPropagation();fail();
+  },true);
   $('#consentList').addEventListener('change',function(e){
     var id=e.target.getAttribute('data-consent');if(!id)return;
     var c=CONSENTS.filter(function(x){return x.id===id})[0];
-    if(c&&c.fixed){renderConsents();fail();return}
+    if(c&&c.fixed){renderConsents();return}
     if(c&&c.grow){var nn=loadN();nn[id]=(nn[id]||0)+1;store(ckeyN(),JSON.stringify(nn))}
     var st=loadConsents();st[id]=e.target.checked?new Date().toISOString().slice(0,10):null;
     store(ckey(),JSON.stringify(st));renderConsents();
