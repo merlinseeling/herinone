@@ -16,7 +16,10 @@
 			"database_name": "herinone",
 			"database_id": "4a66b892-739b-4dab-8c61-9386fc716fbd"
 		}
+	],
+	// Eigene Domain. Die Domain muss in Cloudflare aktiv sein, sonst scheitert der Deploy.
+	"routes": [
+		{ "pattern": "herinone.de", "custom_domain": true },
+		{ "pattern": "www.herinone.de", "custom_domain": true }
 	]
-	// Eigene Domain: erst herinone.de in Cloudflare anlegen, dann diesen Block einkommentieren.
-	// , "routes": [{ "pattern": "herinone.de", "custom_domain": true }, { "pattern": "www.herinone.de", "custom_domain": true }]
 }
