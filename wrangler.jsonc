@@ -1,0 +1,16 @@
+{
+  "name": "herinone",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-06-05",
+  // Statische Dateien aus public/. Nur /api/* läuft zuerst durch den Worker.
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/*"]
+  },
+  // Datenbank für Beiträge und Bilder. database_id trägst du nach "npx wrangler d1 create herinone" hier ein.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "herinone", "database_id": "HIER-DIE-ID-EINTRAGEN" }
+  ]
+  // Eigene Domain: erst herinone.de in Cloudflare anlegen, dann diesen Block einkommentieren.
+  // , "routes": [{ "pattern": "herinone.de", "custom_domain": true }, { "pattern": "www.herinone.de", "custom_domain": true }]
+}

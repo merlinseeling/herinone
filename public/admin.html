@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>HERinONE Verwaltung</title>
+<style>
+:root{--blue:#1f3fd1;--orange:#e0541b;--cream:#f4efe3;--ink:#10202f;--line:#4c5660}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+header{background:var(--blue);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px}
+header h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.02em}
+header button{margin-left:auto}
+main{max-width:980px;margin:0 auto;padding:18px}
+button,.btn{font:700 14px system-ui,sans-serif;border:0;background:var(--orange);color:#fff;padding:0 14px;height:32px;cursor:pointer}
+button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+button.danger{background:#fff;color:#b3261e;border:1px solid #b3261e}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=password],input[type=date],select,textarea{font:inherit;border:1px solid var(--line);padding:6px 8px;background:#fff;width:100%}
+textarea{min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+label{display:block;font-weight:700;margin:12px 0 3px}
+.box{border:2px solid var(--blue);background:var(--cream);padding:14px;margin:0 0 18px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 200px}
+.items{display:grid;gap:12px}
+.item{display:grid;grid-template-columns:90px 1fr;gap:14px;border:1px solid var(--line);padding:10px}
+.item img,.item .noimg{width:90px;height:127px;object-fit:cover;background:#e8ecef;display:block}
+.item .noimg{display:grid;place-items:center;font-size:12px;color:var(--line)}
+.item h3{margin:0 0 2px;font-size:16px}
+.meta{font-size:12px;color:var(--line);margin:0 0 6px}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;color:#fff;margin-right:6px;text-transform:uppercase;letter-spacing:.04em}
+.b-pending{background:var(--orange)}.b-published{background:#1e9b4a}.b-hidden{background:#6b7782}
+.preview{white-space:pre-wrap;font-size:13px;max-height:84px;overflow:hidden;margin:0 0 8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.msg{margin:8px 0;min-height:1.4em}.msg.err{color:#b3261e}
+.hint{font-size:12px;color:var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>HERinONE Verwaltung</h1><button class="alt" id="logout" hidden>Abmelden</button></header>
+<main>
+
+<section id="login" class="box">
+  <label for="tok" style="margin-top:0">Admin-Token</label>
+  <input type="password" id="tok" autocomplete="off">
+  <p style="margin:10px 0 0"><button id="go">Anmelden</button></p>
+  <p class="msg" id="loginMsg" role="status"></p>
+</section>
+
+<section id="app" hidden>
+  <div class="box">
+    <div style="display:flex;align-items:center;gap:12px"><strong id="formTitle">Neue Bescheinigung</strong><button class="alt" id="newBtn" hidden>Neu anlegen</button></div>
+    <form id="form" autocomplete="off">
+      <input type="hidden" id="fid">
+      <div class="row">
+        <div><label for="ftitle">Titel</label><input type="text" id="ftitle" maxlength="120" required></div>
+        <div><label for="fdate">Datum</label><input type="date" id="fdate"></div>
+        <div><label for="fstatus">Status</label><select id="fstatus"><option value="published">veröffentlicht</option><option value="pending">Warteschlange</option><option value="hidden">versteckt</option></select></div>
+      </div>
+      <label for="fteaser">Kurzbeschreibung (Karte in der Übersicht)</label>
+      <input type="text" id="fteaser" maxlength="300">
+      <label for="fbody">Text</label>
+      <textarea id="fbody" maxlength="20000"></textarea>
+      <p class="hint">Absätze mit Leerzeile, **fett**, *kursiv*, Listen mit Strich, [Linktext](https://…), Überschriften mit # am Anfang.</p>
+      <label for="ffile">Bild (wird auf höchstens 1800 px verkleinert, JPEG, PNG oder WebP)</label>
+      <input type="file" id="ffile" accept="image/jpeg,image/png,image/webp">
+      <p class="hint" id="fimgHint"></p>
+      <p><button type="submit" id="fsave">Speichern</button> <button type="button" class="alt" id="fcancel" hidden>Abbrechen</button></p>
+      <p class="msg" id="fmsg" role="status"></p>
+    </form>
+  </div>
+  <h2 style="font-size:17px;margin:0 0 10px">Alle Einträge</h2>
+  <div class="items" id="items"></div>
+</section>
+
+</main>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var KEY='herinone.admin';
+  var token=null;try{token=sessionStorage.getItem(KEY)}catch(e){}
+  var posts=[];
+
+  function api(path,opt){
+    opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+token},opt.headers||{});
+    return fetch(path,opt).then(function(r){
+      return r.json().catch(function(){return {}}).then(function(d){
+        if(!r.ok){var e=new Error(d.error||'Fehler');e.status=r.status;throw e}
+        return d;
+      });
+    });
+  }
+  function el(tag,props,kids){
+    var n=document.createElement(tag);
+    Object.keys(props||{}).forEach(function(k){if(k==='text')n.textContent=props[k];else if(k==='class')n.className=props[k];else n.setAttribute(k,props[k])});
+    (kids||[]).forEach(function(c){n.appendChild(c)});return n;
+  }
+  function fmt(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?m[3]+'.'+m[2]+'.'+m[1]:d}
+  var LABEL={pending:'Warteschlange',published:'veröffentlicht',hidden:'versteckt'};
+
+  function shrink(file){
+    return new Promise(function(res,rej){
+      createImageBitmap(file).then(function(bmp){
+        var scales=[1,.8,.6],qs=[.88,.78,.68,.55],max=1800,i=0,k=0;
+        (function step(){
+          var s=Math.min(1,max/Math.max(bmp.width,bmp.height))*scales[i];
+          var c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));
+          var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+          c.toBlob(function(b){
+            if(!b)return rej(new Error('Bild konnte nicht umgewandelt werden.'));
+            if(b.size<=1100000||(i===scales.length-1&&k===qs.length-1))return b.size<=1150000?res(b):rej(new Error('Bild ist auch verkleinert zu groß.'));
+            if(k<qs.length-1)k++;else{k=0;i++}
+            step();
+          },'image/jpeg',qs[k]);
+        })();
+      }).catch(function(){rej(new Error('Das Bild konnte nicht gelesen werden.'))});
+    });
+  }
+
+  function show(auth){$('#login').hidden=auth;$('#app').hidden=!auth;$('#logout').hidden=!auth}
+  function load(){
+    return api('/api/admin/posts').then(function(list){posts=list;render();show(true)});
+  }
+  function thumb(p,box){
+    if(!p.hasImage){box.appendChild(el('div',{class:'noimg',text:'kein Bild'}));return}
+    var img=el('img',{alt:''});box.appendChild(img);
+    fetch('/api/admin/img/'+p.id,{headers:{'Authorization':'Bearer '+token}}).then(function(r){return r.ok?r.blob():null}).then(function(b){if(b)img.src=URL.createObjectURL(b)});
+  }
+  function render(){
+    var box=$('#items');box.textContent='';
+    if(!posts.length){box.appendChild(el('p',{text:'Noch keine Einträge.'}));return}
+    posts.forEach(function(p){
+      var left=el('div');thumb(p,left);
+      var acts=el('div',{class:'acts'});
+      function act(label,cls,fn){var b=el('button',{type:'button',class:cls||'',text:label});b.addEventListener('click',function(){b.disabled=true;fn().catch(function(e){alert(e.message)}).then(function(){b.disabled=false})});acts.appendChild(b)}
+      if(p.status!=='published')act('Freigeben','',function(){return setStatus(p,'published')});
+      if(p.status==='published')act('Verstecken','alt',function(){return setStatus(p,'hidden')});
+      if(p.status==='hidden')act('Zurück in die Warteschlange','alt',function(){return setStatus(p,'pending')});
+      act('Bearbeiten','alt',function(){edit(p);return Promise.resolve()});
+      act('Löschen','danger',function(){
+        if(!confirm('Wirklich löschen? Das lässt sich nicht rückgängig machen.'))return Promise.resolve();
+        return api('/api/admin/posts/'+p.id,{method:'DELETE'}).then(load);
+      });
+      var right=el('div',{},[
+        el('h3',{text:p.title}),
+        el('p',{class:'meta'},[el('span',{class:'badge b-'+p.status,text:LABEL[p.status]||p.status}),document.createTextNode(fmt(p.date)+' · '+(p.source==='submit'?'eingereicht':'von dir'))]),
+        el('p',{class:'preview',text:p.body||p.teaser||''}),
+        acts
+      ]);
+      box.appendChild(el('div',{class:'item'},[left,right]));
+    });
+  }
+  function setStatus(p,status){
+    return api('/api/admin/posts/'+p.id+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:status})}).then(load);
+  }
+  function msg(m,err){var n=$('#fmsg');n.textContent=m||'';n.className='msg'+(err?' err':'')}
+  function resetForm(){
+    $('#form').reset();$('#fid').value='';$('#fdate').value=new Date().toISOString().slice(0,10);
+    $('#formTitle').textContent='Neue Bescheinigung';$('#fcancel').hidden=true;$('#newBtn').hidden=true;$('#fimgHint').textContent='';msg('');
+  }
+  function edit(p){
+    resetForm();
+    $('#fid').value=p.id;$('#ftitle').value=p.title;$('#fdate').value=p.date;$('#fstatus').value=p.status;
+    $('#fteaser').value=p.teaser;$('#fbody').value=p.body;
+    $('#fimgHint').textContent=p.hasImage?'Es gibt schon ein Bild. Nur eins auswählen, wenn es ersetzt werden soll.':'';
+    $('#formTitle').textContent='Bearbeiten: '+p.title;$('#fcancel').hidden=false;$('#newBtn').hidden=false;
+    window.scrollTo(0,0);
+  }
+  $('#fcancel').addEventListener('click',resetForm);
+  $('#newBtn').addEventListener('click',resetForm);
+  $('#form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var btn=$('#fsave');btn.disabled=true;msg('Wird gespeichert …');
+    var f=$('#ffile').files[0];
+    (f?shrink(f):Promise.resolve(null)).then(function(blob){
+      var fd=new FormData();
+      if($('#fid').value)fd.append('id',$('#fid').value);
+      fd.append('title',$('#ftitle').value);fd.append('date',$('#fdate').value);fd.append('status',$('#fstatus').value);
+      fd.append('teaser',$('#fteaser').value);fd.append('body',$('#fbody').value);
+      if(blob)fd.append('image',blob,'bescheinigung.jpg');
+      return api('/api/admin/posts',{method:'POST',body:fd});
+    }).then(load).then(function(){resetForm();msg('Gespeichert.')}).catch(function(err){msg(err.message,true)}).then(function(){btn.disabled=false});
+  });
+
+  function login(){
+    token=$('#tok').value.trim();
+    if(!token)return;
+    $('#loginMsg').textContent='Prüfe …';$('#loginMsg').className='msg';
+    load().then(function(){try{sessionStorage.setItem(KEY,token)}catch(e){}$('#tok').value='';$('#loginMsg').textContent='';resetForm()}).catch(function(e){
+      token=null;show(false);
+      $('#loginMsg').textContent=e.status===503?'Auf dem Server ist noch kein ADMIN_TOKEN gesetzt.':e.status===401?'Das Token stimmt nicht.':'Der Server antwortet nicht.';
+      $('#loginMsg').className='msg err';
+    });
+  }
+  $('#go').addEventListener('click',login);
+  $('#tok').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
+  $('#logout').addEventListener('click',function(){try{sessionStorage.removeItem(KEY)}catch(e){}token=null;posts=[];show(false)});
+  if(token){load().then(resetForm).catch(function(){token=null;show(false)})}
+})();
+</script>
+</body>
+</html>
