@@ -32,6 +32,8 @@ Cloudflare, Domain, Email, Email Routing aktivieren. Eine Custom address `besche
 
 Unter /admin: neue Bescheinigung mit Titel, Datum, Text (Markdown) und Bild anlegen. Einreichungen von Besuchern landen dort in der Warteschlange und sind erst öffentlich, wenn du auf Freigeben klickst. Verstecken nimmt sie wieder offline, Löschen entfernt sie samt Bild.
 
+Darunter stehen die Rezensionen der Hochschule (0 bis 5 Sterne, Überschrift, Text, Absender ist ein automatisch vergebener Schriftart-Name). Sie landen wie Einreichungen in der Warteschlange und erscheinen erst nach Freigeben. Die Tabelle `reviews` legt der Worker beim ersten Aufruf selbst an, eine Migration ist nicht nötig. Limit: 20 Rezensionen pro Stunde und 100 offene in der Warteschlange.
+
 ## Lokal testen
 
 `npm install`, dann `cp .dev.vars.example .dev.vars` und `npx wrangler dev`. Die Seite läuft auf http://127.0.0.1:8787, Admin-Token steht in .dev.vars. Der lokale Zustand liegt in .wrangler und ist unabhängig vom echten Cloudflare. .dev.vars und .wrangler stehen in der .gitignore.

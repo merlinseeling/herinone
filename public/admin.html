@@ -35,6 +35,9 @@ label{display:block;font-weight:700;margin:12px 0 3px}
 .b-pending{background:var(--orange)}.b-published{background:#1e9b4a}.b-hidden{background:#6b7782}
 .preview{white-space:pre-wrap;font-size:13px;max-height:84px;overflow:hidden;margin:0 0 8px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
+.rev{border:1px solid var(--line);padding:10px}
+.rev h3{margin:0 0 2px;font-size:16px}
+.stars{color:var(--orange);letter-spacing:.1em;font-weight:800}
 .msg{margin:8px 0;min-height:1.4em}.msg.err{color:#b3261e}
 .hint{font-size:12px;color:var(--line)}
 [hidden]{display:none!important}
@@ -75,6 +78,9 @@ label{display:block;font-weight:700;margin:12px 0 3px}
   </div>
   <h2 style="font-size:17px;margin:0 0 10px">Alle Einträge</h2>
   <div class="items" id="items"></div>
+  <h2 style="font-size:17px;margin:28px 0 10px">Rezensionen</h2>
+  <p class="hint">Vor dem Freigeben prüfen: keine Namen einzelner Personen, nichts Strafbares. Absender ist die Schriftart, die der Browser vergeben hat.</p>
+  <div class="items" id="revs"></div>
 </section>
 
 </main>
@@ -84,7 +90,7 @@ label{display:block;font-weight:700;margin:12px 0 3px}
   var $=function(s){return document.querySelector(s)};
   var KEY='herinone.admin';
   var token=null;try{token=sessionStorage.getItem(KEY)}catch(e){}
-  var posts=[];
+  var posts=[],revs=[];
 
   function api(path,opt){
     opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+token},opt.headers||{});
@@ -124,7 +130,7 @@ label{display:block;font-weight:700;margin:12px 0 3px}
 
   function show(auth){$('#login').hidden=auth;$('#app').hidden=!auth;$('#logout').hidden=!auth}
   function load(){
-    return api('/api/admin/posts').then(function(list){posts=list;render();show(true)});
+    return Promise.all([api('/api/admin/posts'),api('/api/admin/reviews')]).then(function(r){posts=r[0];revs=r[1];render();renderRevs();show(true)});
   }
   function thumb(p,box){
     if(!p.hasImage){box.appendChild(el('div',{class:'noimg',text:'kein Bild'}));return}
@@ -153,6 +159,29 @@ label{display:block;font-weight:700;margin:12px 0 3px}
         acts
       ]);
       box.appendChild(el('div',{class:'item'},[left,right]));
+    });
+  }
+  function stars(n){var o='';for(var i=1;i<=5;i++)o+=i<=n?'★':'☆';return o}
+  function renderRevs(){
+    var box=$('#revs');box.textContent='';
+    if(!revs.length){box.appendChild(el('p',{text:'Noch keine Rezensionen.'}));return}
+    revs.forEach(function(r){
+      var acts=el('div',{class:'acts'});
+      function act(label,cls,fn){var b=el('button',{type:'button',class:cls||'',text:label});b.addEventListener('click',function(){b.disabled=true;fn().catch(function(e){alert(e.message)}).then(function(){b.disabled=false})});acts.appendChild(b)}
+      function st(status){return api('/api/admin/reviews/'+r.id+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:status})}).then(load)}
+      if(r.status!=='published')act('Freigeben','',function(){return st('published')});
+      if(r.status==='published')act('Verstecken','alt',function(){return st('hidden')});
+      if(r.status==='hidden')act('Zurück in die Warteschlange','alt',function(){return st('pending')});
+      act('Löschen','danger',function(){
+        if(!confirm('Wirklich löschen? Das lässt sich nicht rückgängig machen.'))return Promise.resolve();
+        return api('/api/admin/reviews/'+r.id,{method:'DELETE'}).then(load);
+      });
+      box.appendChild(el('div',{class:'rev'},[
+        el('h3',{text:r.headline}),
+        el('p',{class:'meta'},[el('span',{class:'badge b-'+r.status,text:LABEL[r.status]||r.status}),el('span',{class:'stars',text:stars(r.rating)}),document.createTextNode(' '+r.rating+' von 5 · '+fmt(r.created_at)+' · '+r.author)]),
+        el('p',{class:'preview',text:r.text||''}),
+        acts
+      ]));
     });
   }
   function setStatus(p,status){
@@ -199,7 +228,7 @@ label{display:block;font-weight:700;margin:12px 0 3px}
   }
   $('#go').addEventListener('click',login);
   $('#tok').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
-  $('#logout').addEventListener('click',function(){try{sessionStorage.removeItem(KEY)}catch(e){}token=null;posts=[];show(false)});
+  $('#logout').addEventListener('click',function(){try{sessionStorage.removeItem(KEY)}catch(e){}token=null;posts=[];revs=[];show(false)});
   if(token){load().then(resetForm).catch(function(){token=null;show(false)})}
 })();
 </script>

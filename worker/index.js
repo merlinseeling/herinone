@@ -5,6 +5,8 @@
     GET  /api/posts           veröffentlichte Bescheinigungen
     GET  /api/img/:id         Bild einer veröffentlichten Bescheinigung
     POST /api/submit          anonyme Einreichung (multipart), landet in der Warteschlange
+    GET  /api/reviews         veröffentlichte Rezensionen samt Durchschnitt
+    POST /api/review          anonyme Rezension (JSON), landet in der Warteschlange
 
   Nur mit Admin-Token (Header "Authorization: Bearer <ADMIN_TOKEN>")
     GET    /api/admin/posts
@@ -12,6 +14,9 @@
     POST   /api/admin/posts            anlegen oder ändern (multipart, optional id)
     POST   /api/admin/posts/:id/status {"status":"published"|"pending"|"hidden"}
     DELETE /api/admin/posts/:id
+    GET    /api/admin/reviews
+    POST   /api/admin/reviews/:id/status {"status":"published"|"pending"|"hidden"}
+    DELETE /api/admin/reviews/:id
 
   Bewusst nicht gespeichert: IP-Adressen, User-Agent, Absender. Es gibt kein Logging im Code.
 */
@@ -20,6 +25,8 @@ const MAX_IMG = 1_200_000;          // Bytes pro Bild (Base64 muss in eine D1-Ze
 const MAX_REQ = 1_500_000;          // Bytes pro Anfrage
 const MAX_PENDING = 50;             // volle Warteschlange: keine neuen Einreichungen
 const MAX_PER_HOUR = 10;            // Einreichungen pro Stunde insgesamt (Schutz vor Flut)
+const MAX_REVIEWS_PENDING = 100;    // volle Rezensions-Warteschlange: keine neuen
+const MAX_REVIEWS_PER_HOUR = 20;    // Rezensionen pro Stunde insgesamt (Schutz vor Flut)
 const STATUSES = ['pending', 'published', 'hidden'];
 
 let ready = null;
@@ -44,6 +51,16 @@ function init(env) {
         data TEXT NOT NULL
       )`),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_status_date ON posts (status, date)'),
+      env.DB.prepare(`CREATE TABLE IF NOT EXISTS reviews (
+        id TEXT PRIMARY KEY,
+        rating INTEGER NOT NULL,
+        headline TEXT NOT NULL DEFAULT '',
+        text TEXT NOT NULL DEFAULT '',
+        author TEXT NOT NULL DEFAULT 'Anonym',
+        status TEXT NOT NULL DEFAULT 'pending',
+        created_at TEXT NOT NULL
+      )`),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS reviews_status_created ON reviews (status, created_at)'),
     ]).catch((e) => { ready = null; throw e; });
   }
   return ready;
@@ -130,6 +147,9 @@ const adminPost = (r) => ({
   imgV: r.img_v,
 });
 
+const publicReview = (r) => ({ id: r.id, rating: r.rating, headline: r.headline, text: r.text, author: r.author, date: r.created_at.slice(0, 10) });
+const adminReview = (r) => ({ id: r.id, rating: r.rating, headline: r.headline, text: r.text, author: r.author, status: r.status, created_at: r.created_at });
+
 function imageResponse(img, immutable) {
   return new Response(fromB64(img.data), {
     headers: {
@@ -169,6 +189,40 @@ async function handle(req, env) {
       "SELECT i.type,i.data FROM images i JOIN posts p ON p.id=i.post_id WHERE i.post_id=? AND p.status='published'",
     ).bind(m[1]).first();
     return img ? imageResponse(img, true) : fail(404, 'Nicht gefunden.');
+  }
+
+  if (path === '/api/reviews' && method === 'GET') {
+    const { results } = await env.DB.prepare(
+      "SELECT id,rating,headline,text,author,created_at FROM reviews WHERE status='published' ORDER BY created_at DESC LIMIT 200",
+    ).all();
+    const stat = await env.DB.prepare("SELECT COUNT(*) AS n, AVG(rating) AS avg FROM reviews WHERE status='published'").first();
+    return json(
+      { count: stat.n, average: stat.n ? Math.round(stat.avg * 10) / 10 : null, items: results.map(publicReview) },
+      200,
+      { 'Cache-Control': 'public, max-age=20' },
+    );
+  }
+
+  if (path === '/api/review' && method === 'POST') {
+    let body;
+    try { body = await req.json(); } catch { return fail(400, 'Ungültige Anfrage.'); }
+    if (!body || typeof body !== 'object') return fail(400, 'Ungültige Anfrage.');
+    if (clean(body.website, 100)) return json({ ok: true }); // Honeypot: Bots bekommen ein "Danke"
+    const rating = Number(body.rating);
+    if (!Number.isInteger(rating) || rating < 0 || rating > 5) return fail(400, 'Bitte 0 bis 5 Sterne vergeben.');
+    const headline = clean(body.headline, 80);
+    if (!headline) return fail(400, 'Bitte eine Überschrift schreiben.');
+    const text = clean(body.text, 1500);
+    let author = clean(body.author, 40);
+    if (!/^[\p{L}\p{N} .'&+\-]{1,40}$/u.test(author)) author = 'Anonym';
+    const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM reviews WHERE status='pending'").first('n');
+    if (pending >= MAX_REVIEWS_PENDING) return fail(503, 'Die Warteschlange ist gerade voll.');
+    const since = new Date(Date.now() - 3600_000).toISOString();
+    const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM reviews WHERE created_at>?').bind(since).first('n');
+    if (recent >= MAX_REVIEWS_PER_HOUR) return fail(429, 'Gerade zu viele Rezensionen. Bitte später nochmal.');
+    await env.DB.prepare('INSERT INTO reviews (id,rating,headline,text,author,status,created_at) VALUES (?,?,?,?,?,?,?)')
+      .bind(newId(), rating, headline, text, author, 'pending', new Date().toISOString()).run();
+    return json({ ok: true });
   }
 
   if (path === '/api/submit' && method === 'POST') {
@@ -247,6 +301,28 @@ async function handle(req, env) {
       if (!img.none) stmts.push(env.DB.prepare('INSERT INTO images (post_id,type,data) VALUES (?,?,?)').bind(nid, img.type, img.data));
       await env.DB.batch(stmts);
       return json({ ok: true, id: nid });
+    }
+
+    if (path === '/api/admin/reviews' && method === 'GET') {
+      const { results } = await env.DB.prepare(
+        "SELECT id,rating,headline,text,author,status,created_at FROM reviews ORDER BY (status='pending') DESC, created_at DESC",
+      ).all();
+      return json(results.map(adminReview));
+    }
+
+    m = /^\/api\/admin\/reviews\/([0-9a-f]{16})\/status$/.exec(path);
+    if (m && method === 'POST') {
+      let body;
+      try { body = await req.json(); } catch { return fail(400, 'Ungültige Anfrage.'); }
+      if (!STATUSES.includes(body && body.status)) return fail(400, 'Unbekannter Status.');
+      const r = await env.DB.prepare('UPDATE reviews SET status=? WHERE id=?').bind(body.status, m[1]).run();
+      return r.meta.changes ? json({ ok: true }) : fail(404, 'Nicht gefunden.');
+    }
+
+    m = /^\/api\/admin\/reviews\/([0-9a-f]{16})$/.exec(path);
+    if (m && method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM reviews WHERE id=?').bind(m[1]).run();
+      return json({ ok: true });
     }
 
     m = /^\/api\/admin\/posts\/([0-9a-f]{16})\/status$/.exec(path);

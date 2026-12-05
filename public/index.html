@@ -289,6 +289,48 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
 .f-note{margin:2px 0 0;font-size:12px;line-height:18px;text-transform:uppercase;color:#000}
 .to-top{position:fixed;right:16px;bottom:16px;width:36px;height:36px;border-radius:50%;background:var(--c-blue);color:#fff;display:none;place-items:center;text-decoration:none}
 .to-top.show{display:grid}
+.t-red{background:#c8231c}
+.qa-h{margin:0 0 4px 10px;font-size:15.5px;line-height:23px;font-weight:700;color:var(--c-text)}
+.ways{margin:4px 0 6px 10px;padding-left:34px;font-size:15px;line-height:27px}
+.ways li{padding-left:4px;font-weight:600}
+.way-in{font-weight:400!important}
+.way-in form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.way-in input[type=text]{flex:1 1 260px;max-width:520px;font:14px var(--font);height:32px;border:1px solid var(--c-input-border);padding:0 8px;background:#fff;color:var(--c-text)}
+.who-line{margin:-8px 0 14px;font-size:13.5px;color:#4c5660}
+.rv{padding:10px 14px 16px}
+.rv h2{margin:20px 0 6px}
+.rv-sum{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:2px 0 4px}
+.rv-avg{font-size:34px;font-weight:800;line-height:1;color:var(--c-text)}
+.stars{color:#e0541b;letter-spacing:.08em;white-space:nowrap}
+.rv-sum .stars{font-size:22px}
+.rv-who{margin:0 0 4px;font-size:13.5px}
+.rvf{max-width:640px}
+.rvf label{display:block;font-weight:600;margin:12px 0 3px}
+.rvf input[type=text],.rvf textarea,.dlg-b input[type=text]{display:block;width:100%;font:14px var(--font);border:1px solid var(--c-input-border);padding:6px 8px;background:#fff;color:var(--c-text)}
+.rvf input[type=text],.dlg-b input[type=text]{height:32px}
+.rate{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.rvf .rate label,.dlg-b .rate label{display:block;margin:0;font-weight:700}
+.rate-o{position:relative}
+.rate-o input{position:absolute;opacity:0;width:1px;height:1px}
+.rate-o span{display:block;min-width:50px;text-align:center;padding:5px 10px;border:1px solid #4c5660;background:#fff;color:var(--c-text);cursor:pointer;font-size:14px;white-space:nowrap}
+.rate-o:hover span{background:var(--c-bg-header)}
+.rate-o input:checked+span{background:var(--c-blue-deep);border-color:var(--c-blue-deep);color:#fff}
+.rate-o input:focus-visible+span{outline:2px solid #e0541b;outline-offset:2px}
+.rv-item{border-top:1px solid #c5ced6;padding:10px 0}
+.rv-item:first-child{border-top:0}
+.rv-item h3{margin:0 0 2px;font-size:15px;line-height:21px}
+.rv-item .rv-meta{margin:0 0 4px;font-size:12.5px;color:#4c5660}
+.rv-item p.rv-body{margin:0;white-space:pre-wrap}
+.f-clockrow{margin:4px 0 0;line-height:0}
+.f-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-top:22px;padding-right:14px}
+.f-left{flex:1 1 auto;min-width:0}
+.f-left .f-links{margin-top:0}
+.f-clock{font:12px/18px var(--font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:#000;cursor:pointer;text-align:left}
+.f-clock:hover{text-decoration:underline}
+.f-clock:focus-visible{outline:2px solid #e0541b;outline-offset:2px}
+.f-rate{margin:0;flex:none;text-align:right;font-size:12px;line-height:18px;text-transform:uppercase}
+.f-rate a{color:#000;text-decoration:none}
+.f-rate a:hover{text-decoration:underline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#10263b;color:#fff;padding:9px 14px;border-radius:3px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:300}
 .toast.show{opacity:1}
 .view{display:none}.view.active{display:block}
@@ -310,6 +352,8 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
   .help{margin:10px 0}
   dl.kv{grid-template-columns:1fr}
   .f-logo{margin-left:0}
+  .f-foot{flex-direction:column;gap:10px}
+  .f-rate{text-align:left}
   }
 </style>
 </head>
@@ -405,6 +449,7 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
             <a class="tile t-green" href="#studiengaenge" data-route="studiengaenge">Meine Studiengänge</a>
             <a class="tile t-orange" href="#bescheinigungen" data-route="bescheinigungen">Bescheinigungen</a>
             <a class="tile t-blue" href="#einwilligungen" data-route="einwilligungen">Persönliche Einwilligungen</a>
+            <a class="tile t-red" href="#qa" data-route="qa">Q&amp;A Bereich</a>
           </div>
         </div>
       </div>
@@ -418,6 +463,7 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
       <button class="tab" role="tab" aria-selected="false" data-tab="bescheinigungen">
         <svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="13" rx="1.500" fill="#2d6cb5"/><path d="M2 9l10 7 10-7" fill="none" stroke="#fff" stroke-width="1.600"/><rect x="1" y="2" width="12" height="6.500" rx="1" fill="#e8582a" transform="rotate(-8 7 5)"/><text x="7" y="7.200" font-size="5" font-weight="700" fill="#fff" text-anchor="middle" transform="rotate(-8 7 5)">NEW</text></svg>Bescheinigungen</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="einwilligungen">Persönliche Einwilligungen</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="qa">Q&amp;A Bereich</button>
     </div>
 
     <div class="panel" data-panel="studiengaenge">
@@ -465,11 +511,29 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
       <p class="lead">Hier siehst du, wo du eingewilligt hast. Ein Haken heißt: Einwilligung erteilt.</p>
       <ul class="consents" id="consentList"></ul>
     </div>
+
+    <div class="panel" data-panel="qa" hidden>
+      <h2 class="t">Q&amp;A Bereich</h2>
+      <h3 class="qa-h">10 Wege zum Hausverbot</h3>
+      <ol class="ways">
+        <li>Tesa an die denkmalgeschützte Wand</li>
+        <li>Plakate ohne Stempel aufhängen</li>
+        <li>Kritische Abschlussarbeiten</li>
+        <li>Sich generell politisch äußern</li>
+        <li>Die Mensa kritisieren</li>
+        <li>Auf dem Dozentenparkplatz parken</li>
+        <li>Gendern</li>
+        <li>Fragen, wo IOT ist</li>
+        <li>Die Lichtschaltersteuerung in Frage stellen</li>
+        <li class="way-in"><form id="qaForm" autocomplete="off"><input type="text" id="qaMine" maxlength="300" aria-label="Weg Nummer 10, hier eintragen"> <button class="btn" type="submit">Bestätigen</button> <span class="upl-status" id="qaStatus" role="status"></span></form></li>
+      </ol>
+    </div>
   </section>
 
   
   <section class="view" data-view="bewerbung">
     <h1>Bewerbung</h1>
+    <p class="who-line">Du bewirbst dich als <strong data-fontname></strong>.</p>
     <div class="cols" style="grid-template-columns:1fr 1fr">
       <div class="box strong">
         <h2>Auf einen Studienplatz bewerben</h2>
@@ -519,6 +583,30 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
   </section>
 
   
+  <section class="view" data-view="bewertungen">
+    <h1>Bewertungen</h1>
+    <p class="parodie"><strong>Parodie und Kunstprojekt:</strong> Hier bewerten Studierende und Besucher*innen die Hochschule. Das ist keine Seite der Hochschule und keine amtliche Umfrage.</p>
+    <div class="box rv">
+      <div class="rv-sum" id="rvSum"></div>
+      <h2>Eigene Bewertung abgeben</h2>
+      <form class="rvf" id="rvForm" novalidate autocomplete="off">
+        <p class="rv-who">Du schreibst als <strong data-fontname></strong>. Der Name wird automatisch vergeben und in deinem Browser gemerkt.</p>
+        <label id="rvRateL">Sterne (0 bis 5)</label>
+        <div id="rvRate"></div>
+        <label for="rvHead">Überschrift</label>
+        <input type="text" id="rvHead" maxlength="80">
+        <label for="rvText">Text (optional)</label>
+        <textarea id="rvText" rows="5" maxlength="1500"></textarea>
+        <div class="upl-trap" aria-hidden="true"><label>Website<input type="text" id="rvWebsite" tabindex="-1" autocomplete="off"></label></div>
+        <p class="upl-note">Wir speichern keine Namen und keine IP-Adressen. Bitte schreib keine Namen einzelner Personen in die Bewertung. Sie erscheint nach einer kurzen Prüfung.</p>
+        <p><button class="btn" type="submit" id="rvSend">Abschicken</button> <span class="upl-status" id="rvStatus" role="status"></span></p>
+      </form>
+      <h2>Alle Bewertungen</h2>
+      <div id="rvList"></div>
+    </div>
+  </section>
+
+  
   <section class="view" data-view="impressum">
     <h1>Impressum</h1>
     <p class="parodie"><strong>Parodie und Kunstprojekt:</strong> HERinONE ist ein studentisches Kunstprojekt, das ein Hochschulportal parodiert. Die Seite wird nicht von der Hochschule für Gestaltung Schwäbisch Gmünd betrieben, nicht von ihr betreut und steht in keiner Verbindung zu ihr.</p>
@@ -531,7 +619,7 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
       <h2>Zweck der Seite</h2>
       <p>HERinONE ist Satire und Kunst. Name und Aufbau spielen auf ein bekanntes Hochschulportal an. Texte, Fristen, Stellen, Studiengänge und Einträge sind teils erfunden, überspitzt oder frei bearbeitet. Sie sind keine Aussagen, Angebote oder Bescheinigungen der Hochschule und haben keine rechtliche Wirkung. Verbindliche Auskünfte gibt es nur bei der Hochschule selbst. Die Seite ist nicht kommerziell und zeigt keine Werbung.</p>
       <h2>Eingereichte Beiträge</h2>
-      <p>Bescheinigungen und andere Beiträge kommen von Dritten, die anonym einreichen. Wir sichten jeden Beitrag, bevor er erscheint, und veröffentlichen keine Beiträge, die erkennbar einzelne Personen benennen oder Rechte verletzen. Wer sich durch einen Beitrag verletzt fühlt, schreibt bitte an die oben genannte Adresse und nennt die Seite und den Grund. Wir prüfen den Hinweis zeitnah und entfernen den Beitrag, wenn er berechtigt ist.</p>
+      <p>Bescheinigungen, Bewertungen und andere Beiträge kommen von Dritten, die anonym einreichen. Wir sichten jeden Beitrag, bevor er erscheint, und veröffentlichen keine Beiträge, die erkennbar einzelne Personen benennen oder Rechte verletzen. Wer sich durch einen Beitrag verletzt fühlt, schreibt bitte an die oben genannte Adresse und nennt die Seite und den Grund. Wir prüfen den Hinweis zeitnah und entfernen den Beitrag, wenn er berechtigt ist.</p>
       <h2>Links</h2>
       <p>Wir verlinken auf Seiten Dritter. Auf deren Inhalte haben wir keinen Einfluss. Sobald wir von einer Rechtsverletzung auf einer verlinkten Seite erfahren, entfernen wir den Link.</p>
       <p class="legal-back"><a href="#datenschutz" data-route="datenschutz">Zur Datenschutzerklärung</a></p>
@@ -546,17 +634,19 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
       <h2>Verantwortlich</h2>
       <p>Merlin Seeling, Rektor-Klaus-Straße 100, 73525 Schwäbisch Gmünd, E-Mail: <a href="mailto:kontakt@herinone.de">kontakt@herinone.de</a></p>
       <h2>Kurzfassung</h2>
-      <p>Wir setzen keine Cookies, kein Tracking und keine Statistik ein, laden keine Schriften von fremden Servern und speichern keine IP-Adressen und keine Absender von Einreichungen.</p>
+      <p>Wir setzen keine Cookies, kein Tracking und keine Statistik ein, laden keine Schriften von fremden Servern und speichern keine IP-Adressen und keine Absender von Einreichungen und Bewertungen.</p>
       <h2>Auslieferung der Seite über Cloudflare</h2>
       <p>Die Seite läuft bei Cloudflare, Inc. (USA). Beim Aufruf verarbeitet Cloudflare technisch notwendig Daten wie die IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse am sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare handelt dabei als unser Auftragsverarbeiter. Für Übermittlungen in Drittländer gelten die Standardvertragsklauseln von Cloudflare. Wir selbst speichern keine IP-Adressen, keine Browserkennung und führen kein eigenes Zugriffsprotokoll.</p>
       <h2>Einreichen von Bescheinigungen</h2>
       <p>Wenn du etwas einreichst, speichern wir Titel, Text und das Bild, das du hochlädst. Wir speichern keine Absender, keine IP-Adresse und keine Browserkennung. Metadaten in Fotos (EXIF) werden schon in deinem Browser entfernt. Bitte lade trotzdem nichts hoch, auf dem Personen erkennbar sind oder Namen stehen. Eingereichte Beiträge liegen in einer Datenbank bei Cloudflare, bis wir sie prüfen. Veröffentlichte Beiträge sind öffentlich sichtbar. Wir löschen Beiträge auf Hinweis oder wenn sie nicht erscheinen sollen. Rechtsgrundlage ist dein Wunsch, etwas zu veröffentlichen (Art. 6 Abs. 1 lit. b und f DSGVO). Weil wir keine Absender speichern, können wir einen Beitrag nur anhand von Titel und ungefährem Zeitpunkt zuordnen.</p>
+      <h2>Bewertungen der Hochschule</h2>
+      <p>Wenn du die Hochschule bewertest, speichern wir die Sterne (0 bis 5), die Überschrift, den Text, den Zeitpunkt und den Namen, den dein Browser dir automatisch gibt. Dieser Name ist eine Schriftart, zum Beispiel &bdquo;Futura Bold&ldquo;, und kein Klarname. Wir speichern keine IP-Adresse und keine Browserkennung. Bewertungen liegen in einer Datenbank bei Cloudflare, bis wir sie prüfen. Veröffentlichte Bewertungen sind öffentlich sichtbar. Bitte schreib keine Namen einzelner Personen und keine persönlichen Daten hinein. Wir löschen Bewertungen auf Hinweis. Weil wir keine Absender speichern, können wir eine Bewertung nur anhand von Überschrift, Schriftart-Name und ungefährem Zeitpunkt zuordnen. Rechtsgrundlage ist dein Wunsch, etwas zu veröffentlichen (Art. 6 Abs. 1 lit. b und f DSGVO).</p>
       <h2>E-Mail</h2>
       <p>Schreibst du an kontakt@herinone.de oder bescheinigungen@herinone.de, leitet Cloudflare die Nachricht an ein privates Postfach weiter. Wir verarbeiten deine Adresse und den Inhalt nur, um deine Nachricht zu beantworten oder den Beitrag zu prüfen. Wenn du anonym bleiben willst, nutze bitte die Upload-Funktion auf der Seite.</p>
       <h2>Schutz vor Missbrauch</h2>
-      <p>Damit die Seite nicht mit Einsendungen geflutet wird, zählen wir die Einreichungen insgesamt pro Stunde. Der Zähler gehört keiner Person. Dazu prüfen wir, dass Anfragen von dieser Seite kommen, und nutzen ein verstecktes Feld, das Bots auffüllen.</p>
+      <p>Damit die Seite nicht mit Einsendungen geflutet wird, zählen wir die Einreichungen und Bewertungen insgesamt pro Stunde. Der Zähler gehört keiner Person. Dazu prüfen wir, dass Anfragen von dieser Seite kommen, und nutzen ein verstecktes Feld, das Bots auffüllen.</p>
       <h2>Speicherung im Browser</h2>
-      <p>Beim Login merkt sich dein Browser (localStorage) den eingegebenen Benutzernamen und den Stand der Einwilligungs-Haken. Das Passwort wird verworfen. Diese Daten verlassen deinen Browser nicht und lassen sich löschen, indem du dich abmeldest oder die Website-Daten löschst.</p>
+      <p>Beim Login merkt sich dein Browser (localStorage) den eingegebenen Benutzernamen und den Stand der Einwilligungs-Haken. Das Passwort wird verworfen. Außerdem merkt sich der Browser den Schriftart-Namen, den er dir vergeben hat, und ob du schon eine Bewertung abgeschickt hast (ersatzweise in der Sitzung). Was du im Q&amp;A-Bereich bei Weg 10 einträgst, bleibt auch nur in deinem Browser. Diese Daten verlassen deinen Browser nicht und lassen sich löschen, indem du dich abmeldest oder die Website-Daten löschst.</p>
       <h2>Deine Rechte</h2>
       <p>Du hast Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Schreib uns dazu an die oben genannte Adresse. Du kannst dich auch bei der Aufsichtsbehörde beschweren, in Baden-Württemberg ist das der Landesbeauftragte für den Datenschutz und die Informationsfreiheit.</p>
       <h2>Externe Links</h2>
@@ -581,6 +671,9 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
 <path d="M282.268 105.133C284.611 105.443 289.362 105.261 291.741 105.044C292.176 125.424 291.762 147.601 291.78 168.135L291.798 187.563C291.798 189.661 291.934 195.382 291.62 197.253C288.509 197.224 285.397 197.265 282.287 197.379L282.268 105.133Z" fill="#012D81"/>
 <path d="M285.09 71.0104C295.078 70.6201 297.963 83.6566 288.204 87.009C287.061 87.0279 284.904 86.8061 283.685 86.7163C276.742 81.8727 277.683 74.7145 285.09 71.0104Z" fill="#012D81"/>
 </svg></div>
+  <p class="f-clockrow"><button type="button" class="f-clock" id="fClock"></button></p>
+  <div class="f-foot">
+  <div class="f-left">
   <ul class="f-links">
     <li><a href="#impressum" data-route="impressum">Impressum</a></li>
     <li><a href="#datenschutz" data-route="datenschutz">Datenschutz</a></li>
@@ -589,6 +682,9 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
     <li><a href="#" data-mock="Sitemap">Sitemap</a></li>
   </ul>
   <p class="f-note">© HERinONE ist ein funktionierendes Projekt von Studierenden der Hochschule gegen ihre Obrigkeit. Parodie und Kunstprojekt, kein Angebot der HfG</p>
+  </div>
+  <p class="f-rate"><a href="#bewertungen" data-route="bewertungen" id="fRate">Hochschule bewerten</a></p>
+  </div>
 </footer>
 
 <div class="scrim" id="scrim"></div>
@@ -628,11 +724,27 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
   function load(k){try{var v=localStorage.getItem(k);return v===null?(mem[k]||null):v}catch(e){return mem[k]||null}}
   var KEY_USER='herinone.user';
   var user=load(KEY_USER)||null;
+  var canApi=(location.protocol==='http:'||location.protocol==='https:');
+
+  /* ===== Schriftart als Benutzername =====
+     Wird beim ersten Besuch zufällig vergeben und so gut es geht gemerkt: localStorage, ersatzweise sessionStorage, ersatzweise Speicher. */
+  var KEY_FONT='herinone.font',KEY_REVIEWED='herinone.reviewed';
+  var FONTS=['Helvetica','Futura','Garamond','Bodoni','Times New Roman','Comic Sans','Papyrus','Arial','Courier','Gill Sans','Baskerville','Akzidenz-Grotesk','Univers','Frutiger','Rockwell','Didot','Optima','Palatino','Caslon','Clarendon','Avenir','Gotham','Impact','Verdana','Wingdings','Trajan','Bembo','Century Gothic','DIN','Neue Haas Grotesk','Cooper Black','Lucida Grande','Open Sans','Calibri','Cambria','Tahoma','Souvenir','Eurostile','Syntax','Sabon','Fette Fraktur','Brush Script','Rotis','Meta','Trebuchet','Georgia','Lobster','Zapfino','Copperplate'];
+  var STYLES=['','',' Light',' Bold',' Italic',' Black',' Condensed',' Extra Bold',' Oblique'];
+  var FONT_OK=/^[\p{L}\p{N} .'&+\-]{1,40}$/u;
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+  function fontName(){
+    var n=load(KEY_FONT);
+    if(!n){try{n=sessionStorage.getItem(KEY_FONT)}catch(e){}}
+    if(!n||!FONT_OK.test(n)){n=pick(FONTS)+pick(STYLES);store(KEY_FONT,n)}
+    try{sessionStorage.setItem(KEY_FONT,n)}catch(e){}
+    return n;
+  }
 
   /* ===== Routing ===== */
-  var VIEWS={start:'out',fehler:'out',home:'in',bewerbung:'any',impressum:'any',datenschutz:'any',studiengaenge:'in',bescheinigungen:'in',einwilligungen:'in'};
-  var TABS={studiengaenge:'Meine Studiengänge',bescheinigungen:'Bescheinigungen',einwilligungen:'Persönliche Einwilligungen'};
-  var TITLES={impressum:'Impressum',datenschutz:'Datenschutz',start:'Startseite',home:'Startseite',bewerbung:'Bewerbung',fehler:'Fehler',studiengaenge:'Meine Studiengänge',bescheinigungen:'Bescheinigungen',einwilligungen:'Persönliche Einwilligungen'};
+  var VIEWS={qa:'in',bewertungen:'any',start:'out',fehler:'out',home:'in',bewerbung:'any',impressum:'any',datenschutz:'any',studiengaenge:'in',bescheinigungen:'in',einwilligungen:'in'};
+  var TABS={qa:'Q&A Bereich',studiengaenge:'Meine Studiengänge',bescheinigungen:'Bescheinigungen',einwilligungen:'Persönliche Einwilligungen'};
+  var TITLES={qa:'Q&A Bereich',bewertungen:'Bewertungen',impressum:'Impressum',datenschutz:'Datenschutz',start:'Startseite',home:'Startseite',bewerbung:'Bewerbung',fehler:'Fehler',studiengaenge:'Meine Studiengänge',bescheinigungen:'Bescheinigungen',einwilligungen:'Persönliche Einwilligungen'};
   var errFlag=false;
   function go(h){if(location.hash==='#'+h)route();else location.hash=h}
   function route(){
@@ -651,13 +763,16 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
     if(cur)$$('[data-nav="'+cur+'"]').forEach(function(a){a.setAttribute('aria-current','page')});
     $('#loginErr').hidden=!(v==='start'&&errFlag);errFlag=false;
     document.title=TITLES[v]+' – HERinONE (Parodie)';
-    if(v==='impressum'||v==='datenschutz')window.scrollTo(0,0);
+    $$('[data-fontname]').forEach(function(n){n.textContent=fontName()});
+    if(v==='impressum'||v==='datenschutz'||v==='bewertungen')window.scrollTo(0,0);
+    if(v==='bewertungen')loadReviews();
     body.classList.remove('nav-open');
     if(TABS[v]){
       $$('[data-view="portal"] .tab').forEach(function(t){t.setAttribute('aria-selected',t.getAttribute('data-tab')===v)});
       $$('[data-view="portal"] .panel').forEach(function(p){p.hidden=p.getAttribute('data-panel')!==v});
       if(v==='bescheinigungen'){renderBlog();if(apiState==='done')apiState='idle';loadPosts()}
       if(v==='einwilligungen')renderConsents();
+      if(v==='qa')loadQa();
     }
   }
   window.addEventListener('hashchange',route);
@@ -678,7 +793,10 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
     user=name;store(KEY_USER,name);go('home');
   }
   ['hdrLogin','boxLogin'].forEach(function(id){$('#'+id).addEventListener('submit',function(e){e.preventDefault();doLogin(e.target)})});
-  function doLogout(){user=null;store(KEY_USER,null);go('start')}
+  function doLogout(){
+    user=null;store(KEY_USER,null);go('start');
+    setTimeout(function(){if(!load(KEY_REVIEWED))openReviewDlg()},400);
+  }
 
   /* ===== Drawer ===== */
   var drawer=$('#drawer');
@@ -935,16 +1053,163 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
   document.addEventListener('keydown',function(e){
     if(e.key!=='Escape')return;
     openNav(false);
+    if(revDlg){closeReviewDlg();return}
     var ps=$$('.dlg.spam');
     if(ps.length){closePopup(ps[ps.length-1]);return}
     closeApply();
   });
+
+  /* ===== Q&A, Weg 10: freies Feld, je Benutzer nur im Browser gespeichert ===== */
+  function qkey(){return 'herinone.qa10.'+(user||'')}
+  function loadQa(){var f=$('#qaMine');if(f){f.value=load(qkey())||'';$('#qaStatus').textContent=''}}
+  var qaForm=$('#qaForm');
+  if(qaForm)qaForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=$('#qaMine').value.trim().slice(0,300);
+    store(qkey(),v||null);
+    $('#qaMine').value=v;
+    $('#qaStatus').textContent=v?'Gespeichert.':'Eintrag gelöscht.';
+  });
+
+  /* ===== Bewertungen der Hochschule ===== */
+  var REV={count:0,average:null,items:[],ok:false};
+  function starStr(n){var r=Math.round(n),o='',i;for(i=1;i<=5;i++)o+=i<=r?'★':'☆';return o}
+  function comma(n){return String(n).replace('.',',')}
+  function rateHTML(name){
+    var o='<div class="rate" role="radiogroup" aria-label="Sterne, 0 bis 5">',i;
+    for(i=0;i<=5;i++)o+='<label class="rate-o"><input type="radio" name="'+name+'" value="'+i+'"><span>'+i+(i?' ★':' ☆')+'</span></label>';
+    return o+'</div>';
+  }
+  function chosen(scope,name){var r=$('input[name="'+name+'"]:checked',scope);return r?Number(r.value):null}
+  function renderFooterRate(){
+    var a=$('#fRate');if(!a)return;
+    if(!REV.ok){a.textContent='Hochschule bewerten';return}
+    a.innerHTML=REV.count?'Hochschule <span class="stars">'+starStr(REV.average)+'</span><br>'+comma(REV.average)+' ('+REV.count+(REV.count===1?' Bewertung':' Bewertungen')+')':'Hochschule bewerten';
+  }
+  function renderReviews(){
+    var sum=$('#rvSum'),list=$('#rvList');if(!sum||!list)return;
+    if(!canApi&&!REV.ok){sum.innerHTML='';list.innerHTML='<p class="emptyhint">Bewertungen gibt es nur auf der Live-Seite.</p>';return}
+    if(!REV.ok){sum.innerHTML='';list.innerHTML='<p class="emptyhint">Bewertungen werden geladen …</p>';return}
+    sum.innerHTML=REV.count?'<span class="rv-avg">'+esc(comma(REV.average))+'</span><span class="stars" aria-hidden="true">'+starStr(REV.average)+'</span><span>'+REV.count+(REV.count===1?' Bewertung':' Bewertungen')+' der Hochschule, 0 bis 5 Sterne</span>':'<span>Noch keine Bewertungen. Mach den Anfang.</span>';
+    list.innerHTML=REV.items.length?REV.items.map(function(r){
+      return '<div class="rv-item"><h3>'+esc(r.headline)+'</h3><p class="rv-meta"><span class="stars" aria-hidden="true">'+starStr(r.rating)+'</span> '+r.rating+' von 5 · '+esc(r.author)+' · '+esc(fmtDate(r.date))+'</p>'+(r.text?'<p class="rv-body">'+esc(r.text)+'</p>':'')+'</div>';
+    }).join(''):'';
+  }
+  /* Nur lokal (Doppelklick oder serve.py): Beispiel-Bewertungen aus blog/reviews.js, damit man sieht, wie es aussieht. Auf der Live-Seite wird das nie geladen. */
+  function useLocalReviews(){
+    return new Promise(function(res){
+      var h=location.hostname;
+      if(h&&h!=='127.0.0.1'&&h!=='localhost'){res(false);return}
+      var done=function(){
+        var it=(window.HERINONE_REVIEWS||[]).filter(function(x){return x&&typeof x.headline==='string'}).sort(function(a,b){return a.date<b.date?1:-1});
+        if(!it.length){res(false);return}
+        var sum=0;it.forEach(function(x){sum+=Number(x.rating)||0});
+        REV={count:it.length,average:Math.round(sum/it.length*10)/10,items:it,ok:true};res(true);
+      };
+      if(window.HERINONE_REVIEWS){done();return}
+      var sc=document.createElement('script');sc.src='blog/reviews.js';sc.onload=done;sc.onerror=function(){res(false)};document.head.appendChild(sc);
+    });
+  }
+  function loadReviews(){
+    var draw=function(){renderReviews();renderFooterRate()};
+    if(!canApi){useLocalReviews().then(draw);return}
+    fetch('/api/reviews',{headers:{'Accept':'application/json'}}).then(function(r){
+      if(!r.ok||!/json/.test(r.headers.get('Content-Type')||''))throw new Error('kein API');
+      return r.json();
+    }).then(function(d){
+      if(!d||!Array.isArray(d.items))throw new Error('kein API');
+      REV={count:Number(d.count)||0,average:d.average==null?null:Number(d.average),items:d.items.filter(function(x){return x&&typeof x.headline==='string'}),ok:true};
+    }).catch(function(){REV.ok=false;return useLocalReviews()}).then(draw);
+  }
+  function sendReview(o){
+    return fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:o.rating,headline:o.headline,text:o.text||'',author:fontName(),website:o.website||''})})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})});
+  }
+  var rvForm=$('#rvForm');
+  if(rvForm){
+    $('#rvRate').innerHTML=rateHTML('rvRating');
+    var rvMsg=function(m,err){var n=$('#rvStatus');n.textContent=m;n.className='upl-status'+(err?' err':'')};
+    rvForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      var rating=chosen(rvForm,'rvRating'),head=$('#rvHead').value.trim();
+      if(rating===null){rvMsg('Bitte Sterne wählen, 0 bis 5.',true);return}
+      if(!head){rvMsg('Bitte eine Überschrift schreiben.',true);$('#rvHead').focus();return}
+      if(!canApi){rvMsg('Das Abschicken geht nur auf der Live-Seite.',true);return}
+      var btn=$('#rvSend');btn.disabled=true;rvMsg('Wird abgeschickt …');
+      sendReview({rating:rating,headline:head,text:$('#rvText').value,website:$('#rvWebsite').value}).then(function(x){
+        if(x.ok){store(KEY_REVIEWED,'1');rvForm.reset();rvMsg('Danke, ist angekommen. Die Bewertung erscheint nach einer kurzen Prüfung.')}
+        else rvMsg(x.d.error||'Das hat leider nicht geklappt.',true);
+      }).catch(function(){rvMsg('Das Abschicken geht gerade nicht.',true)}).then(function(){btn.disabled=false});
+    });
+  }
+
+  /* Popup: kommt einmal nach 20 bis 30 Sekunden auf der Seite und beim Abmelden. Nach einer abgeschickten Bewertung nicht mehr. */
+  var revDlg=null,revBack=null,revShownOnce=false;
+  function openReviewDlg(){
+    if(revDlg||applyDlg||spam.back||!canApi||load(KEY_REVIEWED))return false;
+    revShownOnce=true;openNav(false);
+    revBack=document.createElement('div');revBack.className='dlg-back';
+    revDlg=document.createElement('div');revDlg.className='dlg';
+    revDlg.setAttribute('role','dialog');revDlg.setAttribute('aria-modal','true');revDlg.setAttribute('aria-labelledby','revT');
+    revDlg.style.cssText='left:50%;top:14vh;transform:translateX(-50%)';
+    revDlg.innerHTML='<div class="dlg-h"><span id="revT">Wie gefällt dir die Hochschule?</span><button class="dlg-x" type="button" data-rev-close aria-label="Schließen">×</button></div>'
+      +'<form id="revForm" novalidate autocomplete="off"><div class="dlg-b"><p>Gib ihr 0 bis 5 Sterne und eine Überschrift. Anonym, du schreibst als <strong>'+esc(fontName())+'</strong>.</p>'
+      +rateHTML('revRating')
+      +'<label for="revHead" style="margin-top:12px">Überschrift</label><input type="text" id="revHead" maxlength="80">'
+      +'<div class="upl-trap" aria-hidden="true"><label>Website<input type="text" id="revWebsite" tabindex="-1" autocomplete="off"></label></div>'
+      +'<p class="err" id="revErr" role="alert"></p>'
+      +'<p style="margin:0 0 6px"><button class="linkbtn" type="button" data-rev-more style="margin:0">Mit Text und allen Bewertungen</button></p></div>'
+      +'<div class="dlg-f"><button class="btn alt" type="button" data-rev-close>Später</button><button class="btn" type="submit">Abschicken</button></div></form>';
+    body.appendChild(revBack);body.appendChild(revDlg);
+    var first=$('input[type=radio]',revDlg);if(first)first.focus();
+    $('#revForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      var f=$('#revForm'),rating=chosen(f,'revRating'),head=$('#revHead').value.trim(),err=$('#revErr');
+      if(rating===null){err.textContent='Bitte Sterne wählen, 0 bis 5.';return}
+      if(!head){err.textContent='Bitte eine Überschrift schreiben.';$('#revHead').focus();return}
+      err.textContent='Wird abgeschickt …';
+      sendReview({rating:rating,headline:head,website:$('#revWebsite').value}).then(function(x){
+        if(x.ok){store(KEY_REVIEWED,'1');err.textContent='Danke, ist angekommen.';setTimeout(closeReviewDlg,1200)}
+        else err.textContent=x.d.error||'Das hat leider nicht geklappt.';
+      }).catch(function(){err.textContent='Das Abschicken geht gerade nicht.'});
+    });
+    return true;
+  }
+  function closeReviewDlg(){
+    if(!revDlg)return;
+    revDlg.remove();revBack.remove();revDlg=revBack=null;
+  }
+  function scheduleReview(ms){
+    setTimeout(function(){
+      if(revShownOnce||load(KEY_REVIEWED)||!canApi)return;
+      if(revDlg||applyDlg||spam.back||body.classList.contains('nav-open')){scheduleReview(4000);return}
+      openReviewDlg();
+    },ms);
+  }
+  scheduleReview(20000+Math.floor(Math.random()*10000));
+
+  /* ===== Footer: Datum und Uhrzeit, per Klick der Countdown in Tagen bis 31.12.2028 ===== */
+  var fClock=$('#fClock'),cdMode=false;
+  function p2(n){return (n<10?'0':'')+n}
+  function tick(){
+    if(!fClock)return;
+    var d=new Date();
+    if(!cdMode){fClock.textContent=p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+', '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+    else{
+      /* Kalendertage bis 31.12.2028, springt um Mitternacht */
+      var n=Math.max(0,Math.round((Date.UTC(2028,11,31)-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/86400000));
+      fClock.textContent='noch '+n+(n===1?' Tag':' Tage');
+    }
+  }
+  if(fClock){fClock.addEventListener('click',function(){cdMode=!cdMode;tick()});tick();setInterval(tick,1000)}
 
   /* ===== Delegierte Klicks ===== */
   document.addEventListener('click',function(e){
     var t=e.target;
     if(t.closest('[data-apply]')){e.preventDefault();openApply();return}
     if(t.closest('[data-apply-close]')){closeApply();return}
+    if(t.closest('[data-rev-more]')){closeReviewDlg();go('bewertungen');return}
+    if(t.closest('[data-rev-close]')){closeReviewDlg();return}
     var pc=t.closest('[data-pop-close]');
     if(pc){closePopup(pc.closest('.dlg'));return}
     var r=t.closest('[data-route]');
@@ -971,6 +1236,7 @@ footer{background:#f6f8fa;margin-top:18px;padding:11px 0 8px 7px;position:relati
   var up=$('#toTop');
   window.addEventListener('scroll',function(){up.classList.toggle('show',window.scrollY>400)},{passive:true});
   route();
+  loadReviews();
 })();
 
 </script>
