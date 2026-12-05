@@ -1,6 +1,9 @@
 {
 	"name": "herinone",
 	"main": "worker/index.js",
+	// Keine workers.dev-Adresse und keine Preview-URLs, die Seite läuft nur über herinone.de.
+	"workers_dev": false,
+	"preview_urls": false,
 	"compatibility_date": "2025-06-05",
 	// Statische Dateien aus public/. Nur /api/* läuft zuerst durch den Worker.
 	"assets": {
